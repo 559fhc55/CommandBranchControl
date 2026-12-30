@@ -43,7 +43,7 @@ class RuleMatcherTest {
     void matcherConditionsAreAndedAndNegatedConditionsWork() {
         CommandRule combined = new CommandRule("combined", List.of("execute", "*", "*", "run", "kill"),
                 3, true, Map.of(
-                        1, CommandRule.ArgumentMatcher.NOT_SELECTOR,
+                        2, CommandRule.ArgumentMatcher.NOT_SELECTOR,
                         5, CommandRule.ArgumentMatcher.PLAYER_NAME));
         assertTrue(RuleMatcher.matchesTokens(combined,
                 List.of("execute", "as", "Steve", "run", "kill", "Alex"), 2, false));

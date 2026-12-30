@@ -1,0 +1,75 @@
+name: Publish v0.3.0 Pre-release
+
+on:
+  workflow_run:
+    workflows:
+      - Build
+    types:
+      - completed
+    branches:
+      - main
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  publish:
+    if: >-
+      ${{ github.event.workflow_run.conclusion == 'success' &&
+          github.event.workflow_run.head_repository.full_name == github.repository }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the exact tested commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+
+      - name: Download the successful CI build artifacts
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          UPSTREAM_RUN_ID: ${{ github.event.workflow_run.id }}
+        run: |
+          set -euo pipefail
+          gh run download "$UPSTREAM_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+            --name CBC-Minecraft-1.21.11 --dir dist/1.21.11
+          gh run download "$UPSTREAM_RUN_ID" --repo "$GITHUB_REPOSITORY" \
+            --name CBC-Minecraft-26.1.2 --dir dist/26.1.2
+
+      - name: Validate and prepare release files
+        shell: bash
+        run: |
+          set -euo pipefail
+          mapfile -d '' -t jar121 < <(
+            find dist/1.21.11 -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' -print0
+          )
+          mapfile -d '' -t jar2612 < <(
+            find dist/26.1.2 -maxdepth 1 -type f -name '*.jar' ! -name '*-sources.jar' -print0
+          )
+          test "${#jar121[@]}" -eq 1 || { echo "Expected exactly one runtime JAR for Minecraft 1.21.11"; exit 1; }
+          test "${#jar2612[@]}" -eq 1 || { echo "Expected exactly one runtime JAR for Minecraft 26.1.2"; exit 1; }
+          jar tf "${jar121[0]}" | grep -qx 'fabric.mod.json'
+          jar tf "${jar2612[0]}" | grep -qx 'fabric.mod.json'
+          cp "${jar121[0]}" dist/CommandBranchControl-1.21.11-0.3.0.jar
+          cp "${jar2612[0]}" dist/CommandBranchControl-26.1.2-0.3.0.jar
+          sha256sum dist/CommandBranchControl-*.jar > dist/SHA256SUMS.txt
+
+      - name: Publish the GitHub pre-release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RELEASE_TAG: v0.3.0
+          TARGET_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" dist/CommandBranchControl-*.jar dist/SHA256SUMS.txt \
+              --repo "$GITHUB_REPOSITORY" --clobber
+            gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+              --title "CommandBranchControl v0.3.0" \
+              --notes-file RELEASE_NOTES_v0.3.0.md --prerelease
+          else
+            gh release create "$RELEASE_TAG" dist/CommandBranchControl-*.jar dist/SHA256SUMS.txt \
+              --repo "$GITHUB_REPOSITORY" --target "$TARGET_SHA" \
+              --title "CommandBranchControl v0.3.0" \
+              --notes-file RELEASE_NOTES_v0.3.0.md --prerelease
+          fi

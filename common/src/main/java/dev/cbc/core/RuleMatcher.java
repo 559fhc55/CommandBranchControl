@@ -39,6 +39,10 @@ public final class RuleMatcher {
             case SELECTOR -> value.startsWith("@");
             case EXACT_TRUE -> "true".equalsIgnoreCase(value);
             case EXACT_FALSE -> "false".equalsIgnoreCase(value);
+            case NOT_PLAYER_NAME -> value.startsWith("@") || !value.matches("[A-Za-z0-9_]{1,16}");
+            case NOT_SELECTOR -> !value.startsWith("@");
+            case NOT_EXACT_TRUE -> !"true".equalsIgnoreCase(value);
+            case NOT_EXACT_FALSE -> !"false".equalsIgnoreCase(value);
         };
     }
 }

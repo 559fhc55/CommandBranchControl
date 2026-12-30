@@ -22,5 +22,5 @@ public record CommandRule(
         }
     }
 
-    public enum ArgumentMatcher { ANY, PLAYER_NAME, SELECTOR, EXACT_TRUE, EXACT_FALSE }
+    public enum ArgumentMatcher { ANY, PLAYER_NAME, SELECTOR, EXACT_TRUE, EXACT_FALSE, NOT_PLAYER_NAME, NOT_SELECTOR, NOT_EXACT_TRUE, NOT_EXACT_FALSE }
 }

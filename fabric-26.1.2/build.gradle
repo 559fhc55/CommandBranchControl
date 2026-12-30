@@ -1,4 +1,4 @@
-plugins { id 'net.fabricmc.fabric-loom' }
+plugins { id 'net.fabricmc.fabric-loom' version '1.20-SNAPSHOT' }
 
 version = project.mod_version
 group = project.maven_group
@@ -13,8 +13,9 @@ dependencies {
 sourceSets.main.java.srcDirs += '../common/src/main/java'
 sourceSets.test.java.srcDirs += '../common/src/test/java'
 processResources {
-    inputs.property 'version', project.version
-    filesMatching('fabric.mod.json') { expand 'version': project.version }
+    def modVersion = project.version
+    inputs.property 'version', modVersion
+    filesMatching('fabric.mod.json') { expand 'version': modVersion }
 }
 tasks.withType(JavaCompile).configureEach { options.release = 25 }
 java {

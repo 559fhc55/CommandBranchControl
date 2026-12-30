@@ -3,6 +3,5 @@ pluginManagement {
         maven { url = 'https://maven.fabricmc.net/' }
         gradlePluginPortal()
     }
-    plugins { id 'net.fabricmc.fabric-loom-remap' version '1.20-SNAPSHOT' }
 }
 rootProject.name = 'CommandBranchControl-1.21.11'

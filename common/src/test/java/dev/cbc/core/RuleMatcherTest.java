@@ -32,8 +32,9 @@ class RuleMatcherTest {
     }
 
     @Test
-    void matchesNestedCommandLiteralPath() {
-        CommandRule nested = new CommandRule("nested", List.of("execute", "run", "kill"), 3, true, Map.of());
+    void matchesNestedCommandLiteralPathWithExplicitWildcards() {
+        CommandRule nested = new CommandRule("nested",
+                List.of("execute", "*", "*", "run", "kill"), 3, true, Map.of());
         assertTrue(RuleMatcher.matchesTokens(nested,
                 List.of("execute", "as", "@a", "run", "kill", "Steve"), 2, false));
     }

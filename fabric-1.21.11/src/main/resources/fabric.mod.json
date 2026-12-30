@@ -1,0 +1,10 @@
+{
+  "schemaVersion": 1,
+  "id": "commandbranchcontrol",
+  "version": "${version}",
+  "name": "CommandBranchControl",
+  "description": "Fine-grained server-side command branch permissions.",
+  "environment": "server",
+  "entrypoints": { "main": ["dev.cbc.fabric12111.CommandBranchControl"] },
+  "depends": { "fabricloader": ">=0.18.1", "minecraft": "1.21.11", "java": ">=21", "fabric-api": "*" }
+}

@@ -1,0 +1,13 @@
+# Example only: runtime TOML loading is the next implementation stage.
+[general]
+enabled = true
+console_bypass = true
+log_denials = true
+
+[[rules]]
+id = "deny-kill-player-name"
+path = ["kill"]
+minimum_permission_level = 3
+
+[rules.argument_matchers]
+1 = "PLAYER_NAME"

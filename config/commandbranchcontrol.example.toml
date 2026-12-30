@@ -1,9 +1,11 @@
-# Example only: runtime TOML loading is the next implementation stage.
+# CommandBranchControl configuration
 [general]
 enabled = true
 console_bypass = true
 log_denials = true
 
+# Block /kill <player-name> for permission levels below 3.
+# Selectors @a, @e and @s are not matched by PLAYER_NAME.
 [[rules]]
 id = "deny-kill-player-name"
 path = ["kill"]

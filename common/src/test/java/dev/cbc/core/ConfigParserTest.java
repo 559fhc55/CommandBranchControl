@@ -30,7 +30,10 @@ class ConfigParserTest {
 
     @Test
     void rejectsUnknownKeysAndInvalidPermissionLevels() {
-        assertThrows(IllegalArgumentException.class, () -> ConfigParser.parse("[general]\\nunknown = true"));
+        assertThrows(IllegalArgumentException.class, () -> ConfigParser.parse("""
+                [general]
+                unknown = true
+                """));
         assertThrows(IllegalArgumentException.class, () -> ConfigParser.parse("""
                 [[rules]]
                 id = "bad"

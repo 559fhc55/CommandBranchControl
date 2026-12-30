@@ -1,22 +1,37 @@
 # CommandBranchControl (CBC)
 
-Fabric server-side command branch permissions for Minecraft Java Edition.
+A Fabric server-side mod for granular command-branch permission rules.
 
-**Development status:** the initial project foundation and standalone rule-matching core are committed. The command-execution hook, production TOML loader, reload command, and dedicated-server integration tests are not complete. This is not yet a usable release JAR.
+## Supported targets
+- Minecraft 1.21.11 (Java 21 bytecode; build runs on Java 25 for the current Loom release).
+- Minecraft 26.1.2 (Java 25).
 
-## Target versions
-- Minecraft 1.21.11 — isolated obfuscated-era build.
-- Minecraft 26.1.2 — isolated unobfuscated build using Mojang names.
+Each target is an isolated Gradle project because the mapping and permission APIs differ across the game versions.
 
-## Layout
-- common/: shared rule model, tokenizer, matcher, and core tests.
-- fabric-1.21.11/: 1.21.11 Fabric adapter.
-- fabric-26.1.2/: 26.1.2 Fabric adapter.
-- .github/workflows/: independent CI build jobs.
+## Current development status
 
-## Planned behavior
-Granular branch blocking; permission levels 1–4; console bypass; TOML config at config/commandbranchcontrol.toml; cbc reload; denial logs; parsed-branch-aware matching.
+Implemented in source:
+- Shared immutable command rules and matcher.
+- TOML configuration subset parser with validation.
+- Atomic config reload store: a failed parse does not replace the active configuration.
+- Fabric entrypoints, `/cbc reload`, and a Mixin execution guard for Brigadier command parse results.
+- Permission checks based on the post-1.21.11 PermissionSet API.
+- Unit tests for player-name versus selector matching and configuration parsing.
 
-Use JDK 21 for 1.21.11 and JDK 25 for 26.1.2. JAR releases will only be published after CI and server integration tests pass.
+**Not yet release-ready:** CI must pass on both targets, and the Mixin must be tested on dedicated servers. In particular, nested command execution, command blocks, functions, RCON/console source identity, and version-specific runtime behavior still require integration testing. No release JAR is published yet.
 
-See docs/IMPLEMENTATION_PLAN.md. License: MIT.
+## Build
+Use JDK 25 and Gradle 9.9.4 to run the current Loom plugin. The 1.21.11 module compiles with Java release 21; the 26.1.2 module compiles with Java release 25.
+
+From the repository root:
+```sh
+gradle -p fabric-1.21.11 build
+gradle -p fabric-26.1.2 build
+```
+
+## Configuration
+On first server start, CBC creates `config/commandbranchcontrol.toml`. Edit it and run `/cbc reload` from the server console or an owner-level operator.
+
+The parser currently supports the documented `[general]`, `[[rules]]`, and `[rules.argument_matchers]` sections. It is a constrained TOML subset, not a complete TOML implementation.
+
+See [the implementation plan](docs/IMPLEMENTATION_PLAN.md). License: MIT.

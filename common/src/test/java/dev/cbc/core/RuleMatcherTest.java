@@ -14,6 +14,7 @@ class RuleMatcherTest {
     @Test
     void blocksPlayerNameBelowConfiguredPermission() {
         assertTrue(RuleMatcher.matches(playerKillRule(), "/kill Steve", 2, false));
+        assertTrue(RuleMatcher.matchesTokens(playerKillRule(), List.of("kill", "Steve"), 2, false));
     }
 
     @Test
@@ -21,12 +22,20 @@ class RuleMatcherTest {
         assertFalse(RuleMatcher.matches(playerKillRule(), "/kill @a", 2, false));
         assertFalse(RuleMatcher.matches(playerKillRule(), "/kill @e[type=zombie]", 2, false));
         assertFalse(RuleMatcher.matches(playerKillRule(), "/kill @s", 2, false));
+        assertFalse(RuleMatcher.matchesTokens(playerKillRule(), List.of("kill", "@e[type=zombie]"), 2, false));
     }
 
     @Test
     void allowsConfiguredPermissionAndConsole() {
         assertFalse(RuleMatcher.matches(playerKillRule(), "/kill Steve", 3, false));
         assertFalse(RuleMatcher.matches(playerKillRule(), "/kill Steve", 0, true));
+    }
+
+    @Test
+    void matchesNestedCommandLiteralPath() {
+        CommandRule nested = new CommandRule("nested", List.of("execute", "run", "kill"), 3, true, Map.of());
+        assertTrue(RuleMatcher.matchesTokens(nested,
+                List.of("execute", "as", "@a", "run", "kill", "Steve"), 2, false));
     }
 
     @Test

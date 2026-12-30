@@ -1,11 +1,14 @@
-# CommandBranchControl configuration
+# CommandBranchControl 配置示例
+# 首次启动后会在 config/commandbranchcontrol.toml 生成实际配置。
+
 [general]
 enabled = true
+# true：控制台和 RCON 默认绕过规则（具体来源识别仍需专用服务器验证）
 console_bypass = true
 log_denials = true
 
-# Block /kill <player-name> for permission levels below 3.
-# Selectors @a, @e and @s are not matched by PLAYER_NAME.
+# 禁止权限等级低于 3 的玩家执行 /kill <玩家名>。
+# PLAYER_NAME 不匹配 @a、@e、@s 等选择器。
 [[rules]]
 id = "deny-kill-player-name"
 path = ["kill"]

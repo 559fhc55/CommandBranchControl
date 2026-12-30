@@ -1,23 +1,38 @@
-# Implementation plan
+# 实现与验证计划
 
-## Source implementation completed
-- Separate Fabric projects for Minecraft 1.21.11 and 26.1.2.
-- Shared immutable rule model, tokenizer, matcher, and rule set.
-- Supported TOML subset parser with validation and atomic reload store.
-- Fabric entrypoints and `/cbc reload`.
-- Mixin guard at the Brigadier command execution boundary, using parsed node ranges rather than a raw prefix-only test.
-- Permission thresholds adapted to Minecraft's PermissionSet / PermissionCheck API.
-- Unit tests for the core rule matcher and configuration parser.
+## 已完成的源码工作
 
-## Validation still required
-1. Get both GitHub Actions jobs green.
-2. Fix any compile or Mixin target incompatibilities discovered by CI.
-3. Run both builds on dedicated servers and verify denied and allowed cases.
-4. Verify nested `execute run`, functions, command blocks, and RCON/console handling.
-5. Add tests for multi-rule combinations and additional argument predicates.
-6. Package and publish the two JARs and source archive only after successful validation.
+- 为 Minecraft 1.21.11 和 26.1.2 建立独立 Fabric 工程。
+- 实现共享的不可变规则模型、命令节点匹配器和规则集合。
+- 实现受支持 TOML 子集的配置解析、校验与原子重载存储。
+- 添加 Fabric 初始化入口和 `/cbc reload`。
+- 在 Brigadier 命令执行边界增加 Mixin 检查，运行时使用解析节点范围，而不是仅依赖原始命令字符串前缀。
+- 适配 Minecraft PermissionSet / PermissionCheck 权限 API。
+- 添加规则匹配与配置解析单元测试。
+- README 已更新为中文，许可证为 MIT。
 
-## Security and matching notes
-The guard reads Brigadier parsed-node ranges. This preserves the distinction between a player-name target and selectors such as `@a` or `@e`, and makes nested literal paths expressible. The standalone tokenizer remains a core-test helper, not the runtime security boundary.
+## CI 构建状态
 
-The configuration parser intentionally accepts only the schema documented in the example file; unsupported TOML constructs fail with a line-numbered error.
+提交 `e6c8c99dbfbb61d29e90877bea80ee1a8bfee745` 的 GitHub Actions 两个任务均成功：
+- `fabric-1.21.11`：Gradle build 成功，JAR 已上传为 Actions artifact。
+- `fabric-26.1.2`：Gradle build 成功，JAR 已上传为 Actions artifact。
+
+这证明源码通过当前 CI 环境的构建流程，但不代表已经完成真实服务器运行验证。
+
+## 仍需完成的验证
+
+1. 在 Minecraft 1.21.11 专用服务器上安装模组并验证启动、命令放行与拦截。
+2. 在 Minecraft 26.1.2 专用服务器上重复上述测试。
+3. 验证嵌套 `execute run`、函数文件、命令方块、RCON 和控制台来源识别。
+4. 验证别名/重定向命令和二次命令执行路径是否存在绕过。
+5. 补充多规则优先级、参数谓词和边界条件测试。
+6. 评估并实现完整 AND / OR / NOT 规则表达式；当前实现不能视为已经支持完整逻辑表达式。
+7. 完成服务器验证后再发布正式 Release，并打包源代码归档。
+
+## 匹配与配置说明
+
+- 规则的 `path` 按 Brigadier 解析节点顺序匹配。
+- `*` 表示匹配一个解析节点，不是任意长度通配符。
+- `[rules.argument_matchers]` 的键是从 0 开始的参数索引；当前示例中的 `1 = "PLAYER_NAME"` 用于对第一个参数位置应用玩家名称匹配器（索引语义以规则实现为准）。
+- 配置解析器只支持示例文件中使用的 TOML 子集。暂不支持完整 TOML 语法；不支持的语法会产生带行号的错误。
+- 运行时命令检查基于 Brigadier 解析结果。独立 tokenizer 主要用于核心测试，不是运行时安全边界。

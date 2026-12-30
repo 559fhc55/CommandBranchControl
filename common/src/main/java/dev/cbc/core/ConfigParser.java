@@ -5,11 +5,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/**
- * Strict parser for CBC's deliberately small TOML schema.
- * Supports quoted strings, booleans, integers, string arrays, [[rules]],
- * and [rules.argument_matchers]. Unknown keys and malformed values are errors.
- */
+/** Parser for CBC's supported TOML configuration subset. */
 public final class ConfigParser {
     private ConfigParser() {}
 
@@ -41,7 +37,7 @@ public final class ConfigParser {
         String section = "";
         int lineNo = 0;
 
-        for (String raw : source.split("\\R", -1)) {
+        for (String raw : source.lines().toList()) {
             lineNo++;
             String line = stripComment(raw).trim();
             if (line.isEmpty()) continue;
@@ -117,7 +113,7 @@ public final class ConfigParser {
             }
         }
 
-        if (current != null) rules.add(current.build(lineNo == 0 ? 1 : lineNo));
+        if (current != null) rules.add(current.build(Math.max(1, lineNo)));
         return new CbcConfig(enabled, consoleBypass, logDenials, new RuleSet(rules));
     }
 
@@ -130,7 +126,7 @@ public final class ConfigParser {
                 escaped = false;
                 continue;
             }
-            if (quoted && c == '\\') {
+            if (quoted && c == 92) {
                 escaped = true;
                 continue;
             }
@@ -158,9 +154,21 @@ public final class ConfigParser {
         if (value.length() < 2 || value.charAt(0) != '"' || value.charAt(value.length() - 1) != '"') {
             throw error(line, "expected a double-quoted string");
         }
-        return value.substring(1, value.length() - 1)
-                .replace("\\\"", "\"")
-                .replace("\\\\", "\\");
+        StringBuilder decoded = new StringBuilder();
+        for (int i = 1; i < value.length() - 1; i++) {
+            char c = value.charAt(i);
+            if (c == 92 && i + 1 < value.length() - 1) {
+                char next = value.charAt(++i);
+                if (next == '"' || next == 92) decoded.append(next);
+                else {
+                    decoded.append((char) 92);
+                    decoded.append(next);
+                }
+            } else {
+                decoded.append(c);
+            }
+        }
+        return decoded.toString();
     }
 
     private static List<String> stringArray(String value, int line) {
@@ -181,7 +189,7 @@ public final class ConfigParser {
                 escaped = false;
                 continue;
             }
-            if (quoted && c == '\\') {
+            if (quoted && c == 92) {
                 item.append(c);
                 escaped = true;
                 continue;

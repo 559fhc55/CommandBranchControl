@@ -68,7 +68,17 @@ abstract class CommandsMixin {
             StringRange range = node.getRange();
             int start = Math.max(0, Math.min(input.length(), range.getStart()));
             int end = Math.max(start, Math.min(input.length(), range.getEnd()));
-            if (end > start) result.add(input.substring(start, end));
+            if (end <= start) continue;
+            String token = input.substring(start, end);
+            // Brigadier redirect nodes can represent aliases. Match the destination literal
+            // so an alias cannot evade a rule written for the canonical command.
+            if (node.getNode().getRedirect() != null) {
+                String destination = node.getNode().getRedirect().getName();
+                if (destination != null && !destination.isBlank() && !"root".equals(destination)) {
+                    token = destination;
+                }
+            }
+            result.add(token);
         }
         return result;
     }

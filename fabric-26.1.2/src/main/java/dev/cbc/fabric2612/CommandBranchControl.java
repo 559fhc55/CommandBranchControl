@@ -16,6 +16,10 @@ public final class CommandBranchControl implements ModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
     public static final ConfigStore CONFIG = new ConfigStore(Path.of("config", "commandbranchcontrol.toml"));
 
+    private static boolean isConsoleSource(String name) {
+        return "Server".equalsIgnoreCase(name) || "Rcon".equalsIgnoreCase(name);
+    }
+
     @Override
     public void onInitialize() {
         try {
@@ -28,7 +32,7 @@ public final class CommandBranchControl implements ModInitializer {
         CommandRegistrationCallback.EVENT.register((dispatcher, registryAccess, environment) ->
             dispatcher.register(Commands.literal("cbc")
                 .then(Commands.literal("reload")
-                    .requires(source -> "Server".equals(source.getTextName())
+                    .requires(source -> isConsoleSource(source.getTextName())
                             || Commands.LEVEL_OWNERS.check(source.permissions()))
                     .executes(context -> {
                         try {

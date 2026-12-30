@@ -1,37 +1,72 @@
-# CommandBranchControl (CBC)
+# CommandBranchControl（CBC）
 
-A Fabric server-side mod for granular command-branch permission rules.
+CommandBranchControl 是一个面向 Minecraft Java 专用服务器的 Fabric 服务端模组，用于按**命令分支**配置权限限制，而不是简单地封禁整个命令根节点。
 
-## Supported targets
-- Minecraft 1.21.11 (Java 21 bytecode; build runs on Java 25 for the current Loom release).
-- Minecraft 26.1.2 (Java 25).
+> 当前状态：两个目标版本均已通过 GitHub Actions 的 Gradle 构建并上传构建产物；仍处于开发验证阶段。尚未完成真实专用服务器上的完整运行测试，因此暂不标记为正式稳定版。
 
-Each target is an isolated Gradle project because the mapping and permission APIs differ across the game versions.
+## 支持的 Minecraft 版本
 
-## Current development status
+| 版本 | Java 编译目标 | Gradle 构建环境 |
+|---|---:|---:|
+| 1.21.11 | Java 21 | Java 25 |
+| 26.1.2 | Java 25 | Java 25 |
 
-Implemented in source:
-- Shared immutable command rules and matcher.
-- TOML configuration subset parser with validation.
-- Atomic config reload store: a failed parse does not replace the active configuration.
-- Fabric entrypoints, `/cbc reload`, and a Mixin execution guard for Brigadier command parse results.
-- Permission checks based on the post-1.21.11 PermissionSet API.
-- Unit tests for player-name versus selector matching and configuration parsing.
+两个版本使用独立的 Gradle 子项目，因为不同版本的映射和权限 API 存在差异。
 
-**Not yet release-ready:** CI must pass on both targets, and the Mixin must be tested on dedicated servers. In particular, nested command execution, command blocks, functions, RCON/console source identity, and version-specific runtime behavior still require integration testing. No release JAR is published yet.
+## 当前已实现
 
-## Build
-Use JDK 25 and Gradle 9.9.4 to run the current Loom plugin. The 1.21.11 module compiles with Java release 21; the 26.1.2 module compiles with Java release 25.
+- 两个版本独立的 Fabric 模组工程，以及共享的规则核心。
+- 不可变命令规则模型、命令节点匹配器和规则集合。
+- 配置子集解析与输入校验；解析失败时不会覆盖当前生效配置。
+- Fabric 初始化入口与 `/cbc reload` 重载命令。
+- 在 Brigadier 命令执行边界检查解析结果，基于解析节点范围匹配，而不是只检查原始命令字符串前缀。
+- 基于 Minecraft PermissionSet / PermissionCheck API 的权限级别判断。
+- 核心规则匹配和配置解析的单元测试。
+- MIT 开源许可证。
 
-From the repository root:
+## 尚待完成的验证与功能
+
+以下项目不能仅凭成功编译视为已验证：
+
+- 在 1.21.11 和 26.1.2 的真实专用服务器上分别安装、启动和执行测试。
+- 验证嵌套的 `execute run`、函数文件、命令方块、RCON 与控制台来源识别。
+- 验证重定向/别名命令在运行时的拦截行为，以及所有可能的二次命令执行路径。
+- 扩充规则组合测试和参数条件；目前不能把完整 AND / OR / NOT 条件表达式视为已交付功能。
+- 完成上述验证后，再发布正式 Release。
+
+## 构建
+
+当前 CI 使用 JDK 25 和 Gradle 9.9.4。请在本机安装 JDK 25 与 Gradle 9.9.4，然后在仓库根目录执行：
+
 ```sh
 gradle -p fabric-1.21.11 build
 gradle -p fabric-26.1.2 build
 ```
 
-## Configuration
-On first server start, CBC creates `config/commandbranchcontrol.toml`. Edit it and run `/cbc reload` from the server console or an owner-level operator.
+构建成功后，分别在对应子项目的 `build/libs/` 目录查找 JAR。请注意：CI 产物是临时构建附件，不等同于经过完整服务器测试的正式发行版。
 
-The parser currently supports the documented `[general]`, `[[rules]]`, and `[rules.argument_matchers]` sections. It is a constrained TOML subset, not a complete TOML implementation.
+## 配置与重载
 
-See [the implementation plan](docs/IMPLEMENTATION_PLAN.md). License: MIT.
+首次启动后，模组会创建：
+
+```
+config/commandbranchcontrol.toml
+```
+
+编辑配置后，可从服务器控制台或符合权限要求的服主级操作员执行：
+
+```
+/cbc reload
+```
+
+配置解析器目前只支持项目示例文件所定义的 TOML 子集，包含 `[general]`、`[[rules]]` 和 `[rules.argument_matchers]` 等结构；它不是完整 TOML 实现。未知或不支持的语法会报出带行号的错误。
+
+## 构建状态
+
+[查看 GitHub Actions 构建记录与 JAR 附件](https://github.com/559fhc55/CommandBranchControl/actions)
+
+[查看实现计划](docs/IMPLEMENTATION_PLAN.md)
+
+## 许可证
+
+本项目采用 [MIT License](LICENSE)。

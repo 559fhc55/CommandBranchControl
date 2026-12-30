@@ -43,6 +43,19 @@ class ConfigParserTest {
     }
 
     @Test
+    void parsesNegatedArgumentMatcher() {
+        CbcConfig config = ConfigParser.parse("""
+                [[rules]]
+                id = "not-selector"
+                path = ["kill"]
+                [rules.argument_matchers]
+                1 = "NOT_SELECTOR"
+                """);
+        assertEquals(CommandRule.ArgumentMatcher.NOT_SELECTOR,
+                config.ruleSet().rules().getFirst().argumentMatchers().get(1));
+    }
+
+    @Test
     void rejectsMalformedMatcherIndex() {
         assertThrows(IllegalArgumentException.class, () -> ConfigParser.parse("""
                 [[rules]]

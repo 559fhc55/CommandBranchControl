@@ -21,6 +21,7 @@ CommandBranchControl 是一个面向 Minecraft Java 专用服务器的 Fabric �
 - Fabric 初始化入口与 `/cbc reload` 重载命令。
 - 在 Brigadier 命令执行边界检查解析结果，基于解析节点范围匹配，而不是只检查原始命令字符串前缀。
 - 基于 Minecraft PermissionSet / PermissionCheck API 的权限级别判断。
+- 参数条件支持正向与否定匹配；同一规则中的多个参数条件按 AND 组合，不同规则按 OR 组合（命中任一阻止规则即拒绝）。
 - 核心规则匹配和配置解析的单元测试。
 - MIT 开源许可证。
 
@@ -31,7 +32,7 @@ CommandBranchControl 是一个面向 Minecraft Java 专用服务器的 Fabric �
 - 在 1.21.11 和 26.1.2 的真实专用服务器上分别安装、启动和执行测试。
 - 验证嵌套的 `execute run`、函数文件、命令方块、RCON 与控制台来源识别。
 - 验证重定向/别名命令在运行时的拦截行为，以及所有可能的二次命令执行路径。
-- 扩充规则组合测试和参数条件；目前不能把完整 AND / OR / NOT 条件表达式视为已交付功能。
+- 目前 AND / OR / NOT 已在参数条件层实现基础组合语义；更复杂的嵌套布尔表达式（例如任意括号分组）仍未实现。
 - 完成上述验证后，再发布正式 Release。
 
 ## 构建
@@ -59,7 +60,7 @@ config/commandbranchcontrol.toml
 /cbc reload
 ```
 
-配置解析器目前只支持项目示例文件所定义的 TOML 子集，包含 `[general]`、`[[rules]]` 和 `[rules.argument_matchers]` 等结构；它不是完整 TOML 实现。未知或不支持的语法会报出带行号的错误。
+配置解析器目前只支持项目示例文件所定义的 TOML 子集，包含 `[general]`、`[[rules]]` 和 `[rules.argument_matchers]` 等结构；它不是完整 TOML 实现。未知或不支持的语法会报出带行号的错误。参数匹配器可使用 `PLAYER_NAME`、`SELECTOR`、`EXACT_TRUE`、`EXACT_FALSE` 及对应的 `NOT_` 否定形式。一个规则内配置的多个参数匹配器必须全部成立（AND）；多条规则之间按任意一条命中（OR）处理。
 
 ## 构建状态
 

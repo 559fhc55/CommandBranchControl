@@ -6,7 +6,6 @@ import com.mojang.brigadier.context.ParsedCommandNode;
 import com.mojang.brigadier.context.StringRange;
 import dev.cbc.core.CbcConfig;
 import dev.cbc.core.CommandRule;
-import dev.cbc.core.RuleMatcher;
 import dev.cbc.fabric2612.CommandBranchControl;
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.commands.Commands;
@@ -30,7 +29,7 @@ abstract class CommandsMixin {
         if (!config.enabled()) return;
 
         CommandSourceStack source = parsed.getContext().getSource();
-        boolean console = "Server".equals(source.getTextName());
+        boolean console = isConsole(source);
         int level = permissionLevel(source);
         List<String> tokens = parsedTokens(parsed.getContext(), parsed.getReader().getString());
         if (tokens.isEmpty()) return;
@@ -47,10 +46,12 @@ abstract class CommandsMixin {
         }
     }
 
+    private static boolean isConsole(CommandSourceStack source) {
+        return "Server".equalsIgnoreCase(source.getTextName()) || "Rcon".equalsIgnoreCase(source.getTextName());
+    }
+
     private static int permissionLevel(CommandSourceStack source) {
-        if (source.permissions() instanceof LevelBasedPermissionSet levelSet) {
-            return levelSet.level().id();
-        }
+        if (source.permissions() instanceof LevelBasedPermissionSet levelSet) return levelSet.level().id();
         if (Commands.LEVEL_OWNERS.check(source.permissions())) return 4;
         if (Commands.LEVEL_ADMINS.check(source.permissions())) return 3;
         if (Commands.LEVEL_GAMEMASTERS.check(source.permissions())) return 2;

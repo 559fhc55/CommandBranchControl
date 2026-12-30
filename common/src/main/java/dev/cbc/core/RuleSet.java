@@ -8,7 +8,17 @@ public record RuleSet(List<CommandRule> rules) {
     public RuleSet { rules = List.copyOf(rules); }
 
     public Optional<CommandRule> firstBlockingRule(String commandLine, int permissionLevel, boolean console) {
-        return rules.stream().filter(r -> RuleMatcher.matches(r, commandLine, permissionLevel, console)).findFirst();
+        try {
+            return firstBlockingRule(CommandLineTokenizer.tokenize(commandLine), permissionLevel, console);
+        } catch (IllegalArgumentException malformed) {
+            return Optional.empty();
+        }
+    }
+
+    public Optional<CommandRule> firstBlockingRule(List<String> parsedTokens, int permissionLevel, boolean console) {
+        return rules.stream()
+                .filter(rule -> RuleMatcher.matchesTokens(rule, parsedTokens, permissionLevel, console))
+                .findFirst();
     }
 
     public static RuleSet empty() { return new RuleSet(List.of()); }
